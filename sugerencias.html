@@ -14,29 +14,53 @@
 <label for="suggestion">Tu sugerencia</label><textarea id="suggestion" maxlength="1000" required placeholder="Escribe aquí tu idea..."></textarea>
 <button class="send" id="sendBtn" type="submit">Enviar sugerencia</button>
 </form><div id="status" role="status" aria-live="polite"></div>
-<a class="back" href="boceto.html">← Volver a la página principal</a><p class="hint">Las sugerencias se guardan de forma privada y solo el administrador puede consultarlas.</p>
+<a class="back" href="index.html">← Volver a la página principal</a><p class="hint">Las sugerencias se guardan de forma privada y solo el administrador puede consultarlas.</p>
 </main>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
-const statusEl=document.getElementById('status');
-const form=document.getElementById('suggestionForm');
-const btn=document.getElementById('sendBtn');
+
+const statusEl = document.getElementById('status');
+const form = document.getElementById('suggestionForm');
+const btn = document.getElementById('sendBtn');
+
 try {
-  const app=initializeApp(firebaseConfig);
-  const db=getFirestore(app);
-  form.addEventListener('submit',async(e)=>{
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name=document.getElementById('name').value.trim();
-    const suggestion=document.getElementById('suggestion').value.trim();
-    if(!name||!suggestion){statusEl.textContent='Completa todos los campos.';return;}
-    btn.disabled=true;btn.textContent='Enviando...';statusEl.textContent='';
+    const name = document.getElementById('name').value.trim();
+    const suggestion = document.getElementById('suggestion').value.trim();
+
+    if (!name || !suggestion) {
+      statusEl.textContent = 'Completa todos los campos.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+    statusEl.textContent = '';
+
     try {
-      await addDoc(collection(db,'suggestions'),{name,suggestion,createdAt:serverTimestamp()});
-      form.reset();statusEl.textContent='¡Gracias! Tu sugerencia fue enviada correctamente.';
-    } catch(err) { console.error(err);statusEl.textContent='No se pudo enviar. Revisa la configuración de Firebase e inténtalo de nuevo.'; }
-    finally {btn.disabled=false;btn.textContent='Enviar sugerencia';}
+      await addDoc(collection(db, 'sugerencias'), {
+        name,
+        suggestion,
+        createdAt: serverTimestamp()
+      });
+      form.reset();
+      statusEl.textContent = '¡Gracias! Tu sugerencia fue enviada correctamente.';
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = 'No se pudo enviar. Revisa la consola o las reglas de Firestore.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar sugerencia';
+    }
   });
-} catch(err) {console.error(err);statusEl.textContent='Falta configurar Firebase en firebase-config.js.';}
+} catch (err) {
+  console.error(err);
+  statusEl.textContent = 'Revisa que firebase-config.js exista y exporte firebaseConfig.';
+}
 </script></body></html>
