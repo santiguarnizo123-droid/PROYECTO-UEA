@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugerencias | El Amigos Store</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma,sans-serif}body{margin:0;min-height:100vh;background:#0b0e14;color:#e0e6ed;padding:24px;display:grid;place-items:center}.panel{width:min(100%,620px);background:#151a23;border:1px solid #00ffcc55;border-radius:16px;padding:28px;box-shadow:0 0 28px #00ffcc14}.logo{width:76px;height:76px;object-fit:contain;display:block;margin:0 auto 12px}h1{color:#00ffcc;text-align:center;margin:0 0 8px}p{color:#a0aec0;line-height:1.55;text-align:center}label{display:block;margin:18px 0 7px;font-weight:700}input,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #334155;background:#0b0e14;color:white;font-size:1rem}textarea{min-height:140px;resize:vertical}button,.back{display:block;width:100%;margin-top:18px;padding:13px;border:0;border-radius:8px;text-align:center;text-decoration:none;font-weight:800;cursor:pointer}.send{background:linear-gradient(45deg,#00ffcc,#0099ff);color:#071018}.back{border:1px solid #00ffcc;color:#00ffcc}#status{min-height:24px;margin-top:14px;text-align:center;color:#00ffcc}.hint{font-size:.85rem}
+</style>
+</head><body><main class="panel">
+<img class="logo" src="elamigos.png" alt="El Amigos Store" onerror="this.style.display='none'">
+<h1>Comparte tu sugerencia</h1><p>Tu opinión nos ayuda a mejorar El Amigos Store. Cuéntanos qué te gustaría ver o cambiar.</p>
+<form id="suggestionForm">
+<label for="name">Nombre o apodo</label><input id="name" maxlength="60" required placeholder="¿Cómo te llamas?">
+<label for="suggestion">Tu sugerencia</label><textarea id="suggestion" maxlength="1000" required placeholder="Escribe aquí tu idea..."></textarea>
+<button class="send" id="sendBtn" type="submit">Enviar sugerencia</button>
+</form><div id="status" role="status" aria-live="polite"></div>
+<a class="back" href="boceto.html">← Volver a la página principal</a><p class="hint">Las sugerencias se guardan de forma privada y solo el administrador puede consultarlas.</p>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { firebaseConfig } from './firebase-config.js';
+const statusEl=document.getElementById('status');
+const form=document.getElementById('suggestionForm');
+const btn=document.getElementById('sendBtn');
+try {
+  const app=initializeApp(firebaseConfig);
+  const db=getFirestore(app);
+  form.addEventListener('submit',async(e)=>{
+    e.preventDefault();
+    const name=document.getElementById('name').value.trim();
+    const suggestion=document.getElementById('suggestion').value.trim();
+    if(!name||!suggestion){statusEl.textContent='Completa todos los campos.';return;}
+    btn.disabled=true;btn.textContent='Enviando...';statusEl.textContent='';
+    try {
+      await addDoc(collection(db,'suggestions'),{name,suggestion,createdAt:serverTimestamp()});
+      form.reset();statusEl.textContent='¡Gracias! Tu sugerencia fue enviada correctamente.';
+    } catch(err) { console.error(err);statusEl.textContent='No se pudo enviar. Revisa la configuración de Firebase e inténtalo de nuevo.'; }
+    finally {btn.disabled=false;btn.textContent='Enviar sugerencia';}
+  });
+} catch(err) {console.error(err);statusEl.textContent='Falta configurar Firebase en firebase-config.js.';}
+</script></body></html>
